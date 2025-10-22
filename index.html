@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CryptoQuick — Preço do Bitcoin em tempo real & Cotações</title>
+  <meta name="description" content="CryptoQuick — Cotações em tempo real, gráficos rápidos, notícias do dia e ferramentas de conversão. Atualizado via CoinGecko.">
+  <meta name="keywords" content="preço do bitcoin em tempo real, cotação dogecoin hoje, cotação ethereum, converter BTC para USD, CryptoQuick">
+  <link rel="canonical" href="https://your-domain.com/">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <!-- Chart.js (para sparklines) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{--bg:#070919;--card:#0b1220;--accent:#00d1b2;--muted:#94a3b8}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Arial,Helvetica;background:linear-gradient(180deg,#020416 0%,#071029 100%);color:#e6eef8}
+    .wrap{max-width:1100px;margin:1.6rem auto;padding:1rem}
+    header{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+    .brand{font-weight:800;font-size:1.25rem}
+    .tag{color:var(--muted);font-weight:600}
+    .card{background:var(--card);padding:1rem;border-radius:12px;box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:1rem;margin-top:1rem}
+    .prices table{width:100%;border-collapse:collapse}
+    .prices th,.prices td{padding:0.7rem;text-align:left}
+    .prices tr{border-bottom:1px solid rgba(255,255,255,0.03)}
+    .symbol{font-weight:700}
+    .price{font-family:monospace}
+    .change-up{color:#16a34a}
+    .change-down{color:#ef4444}
+    .ads-slot{height:90px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px dashed rgba(255,255,255,0.04);background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));}
+    .spark{width:120px;height:32px}
+    .news-list{list-style:none;margin:0;padding:0}
+    .news-list li{padding:.5rem 0;border-bottom:1px dashed rgba(255,255,255,0.03)}
+    .controls{display:flex;gap:.6rem;align-items:center}
+    button{background:var(--accent);border:none;color:#01221a;padding:.5rem .7rem;border-radius:8px;font-weight:700}
+    .converter input,.converter select,.converter button{width:100%;padding:.5rem;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    footer{margin-top:1.2rem;color:var(--muted);font-size:0.9rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+    @media (max-width:960px){.grid{grid-template-columns:1fr}.ads-slot{height:120px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="brand">CryptoQuick <span class="tag">— Preços em tempo real</span></div>
+        <div style="color:var(--muted);font-size:0.9rem;margin-top:6px">Preço do Bitcoin em tempo real • Cotação Ethereum hoje • Converter BTC para USD</div>
+      </div>
+      <div class="controls">
+        <button id="refreshBtn">Atualizar</button>
+        <div style="color:var(--muted);font-size:0.9rem" id="lastUpdate">—</div>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card prices">
+        <h2 style="margin-top:0">Cotações & Sparklines</h2>
+        <div style="overflow-x:auto">
+          <table aria-live="polite">
+            <thead>
+              <tr><th>Moeda</th><th>Preço (USD)</th><th>Variação 24h</th><th>Gráfico 24h</th><th>Market Cap</th></tr>
+            </thead>
+            <tbody id="coinsTable">
+              <!-- preenchido por JS -->
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:.8rem;color:var(--muted);font-size:0.9rem">Dados via CoinGecko. Sparklines mostram a tendência das últimas 24 horas.</div>
+
+        <div style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap">
+          <div class="ads-slot" style="flex:1;min-width:240px">A-ADS PLACEHOLDER (adicionar script da sua conta)</div>
+          <div class="ads-slot" style="flex:1;min-width:240px">ADSPACE (Coinzilla / Bitmedia)</div>
+        </div>
+      </section>
+
+      <aside>
+        <div class="card">
+          <h3 style="margin-top:0">Conversor rápido</h3>
+          <div class="converter">
+            <select id="fromCoin"></select>
+            <input id="amount" type="number" step="any" placeholder="Quantidade" value="1" style="margin-top:.5rem">
+            <select id="toCoin" style="margin-top:.5rem"></select>
+            <button id="convertBtn" style="margin-top:.6rem">Converter</button>
+            <div id="convertResult" style="margin-top:.6rem;color:var(--muted)"></div>
+          </div>
+        </div>
+
+        <div style="height:1rem"></div>
+
+        <div class="card">
+          <h4 style="margin-top:0">Notícias Cripto do Dia</h4>
+          <div id="news" style="color:var(--muted);font-size:0.95rem">Carregando notícias...</div>
+        </div>
+
+        <div style="height:1rem"></div>
+
+        <div class="card" id="seoCard">
+          <h4 style="margin-top:0">Dicas para aumentar o rendimento</h4>
+          <ul style="color:var(--muted)">
+            <li>Adicionar sparklines — feito ✅</li>
+            <li>Seção Notícias com RSS — implementada (ver log)</li>
+            <li>Otimizar SEO (meta, títulos, keywords) — implementado ✅</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <section style="margin-top:1rem" class="card">
+      <h3 style="margin-top:0">Sobre o CryptoQuick</h3>
+      <p style="color:var(--muted)">CryptoQuick é uma landing leve para mostrar cotações em tempo real, servir como hub para faucets e links de referência e gerar receita com anúncios. Adicione o script A-ADS no bloco do banner para começar a monetizar.</p>
+      <p style="color:var(--muted)"><strong>Nota:</strong> por limitações de CORS, a secção de notícias RSS pode requerer um proxy (ex.: rss2json) se o feed bloquear requisições diretas do navegador. O código trata isso e mostra instruções no console.</p>
+      <div id="contact" style="margin-top:.6rem">
+        <a href="mailto:seu-email@exemplo.com" style="color:var(--accent);font-weight:700;text-decoration:none">Contacte para parcerias</a>
+      </div>
+    </section>
+
+    <footer>
+      <div>© CryptoQuick — Feito por João</div>
+      <div style="color:var(--muted)">Dados: CoinGecko • Notícias: CoinDesk / Cointelegraph • Hospede grátis: GitHub Pages / Netlify</div>
+    </footer>
+  </div>
+
+  <script>
+    // Lista de moedas (expandida)
+    const coins = [
+      {id:'bitcoin', symbol:'BTC', name:'Bitcoin'},
+      {id:'ethereum', symbol:'ETH', name:'Ethereum'},
+      {id:'litecoin', symbol:'LTC', name:'Litecoin'},
+      {id:'dogecoin', symbol:'DOGE', name:'Dogecoin'},
+      {id:'tether', symbol:'USDT', name:'Tether'},
+      {id:'usd-coin', symbol:'USDC', name:'USD Coin'},
+      {id:'binancecoin', symbol:'BNB', name:'BNB'},
+      {id:'ripple', symbol:'XRP', name:'XRP'},
+      {id:'tron', symbol:'TRX', name:'TRX'},
+      {id:'solana', symbol:'SOL', name:'Solana'},
+      {id:'cardano', symbol:'ADA', name:'Cardano'},
+      {id:'shiba-inu', symbol:'SHIB', name:'Shiba Inu'}
+    ];
+
+    const table = document.getElementById('coinsTable');
+    const lastUpdate = document.getElementById('lastUpdate');
+    const newsDiv = document.getElementById('news');
+    const fromCoin = document.getElementById('fromCoin');
+    const toCoin = document.getElementById('toCoin');
+    const amountInput = document.getElementById('amount');
+    const convertBtn = document.getElementById('convertBtn');
+    const convertResult = document.getElementById('convertResult');
+
+    // Preenche selects do conversor
+    function populateConverter(){
+      coins.forEach(c => {
+        const o1 = document.createElement('option'); o1.value = c.id; o1.textContent = `${c.symbol} — ${c.name}`;
+        const o2 = o1.cloneNode(true);
+        fromCoin.appendChild(o1); toCoin.appendChild(o2);
+      });
+      // adicionar USD
+      const usd1 = document.createElement('option'); usd1.value = 'usd'; usd1.textContent = 'USD — Dólar (fiat)';
+      const usd2 = usd1.cloneNode(true);
+      toCoin.appendChild(usd2);
+      // defaults
+      fromCoin.value = 'bitcoin'; toCoin.value = 'usd';
+    }
+
+    // Função para buscar preços básicos (simple/price)
+    async function fetchSimplePrices(){
+      try{
+        const ids = coins.map(c=>c.id).join(',');
+        const url = `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true&include_market_cap=true`;
+        const res = await fetch(url);
+        if(!res.ok) throw new Error('Falha API');
+        const data = await res.json();
+        return data;
+      }catch(err){
+        console.error('Erro fetchSimplePrices', err);
+        return null;
+      }
+    }
+
+    // Pede dados de mercado e gera sparklines (usa /coins/{id}/market_chart?days=1)
+    async function fetchAndRender(){
+      table.innerHTML = '';
+      const simple = await fetchSimplePrices();
+      if(!simple){
+        table.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">Erro ao carregar dados. Tente novamente mais tarde.</td></tr>';
+        return;
+      }
+
+      // Para cada moeda, vamos buscar preços de 24h para o sparkline (requisita 1 por 1)
+      for(const c of coins){
+        const info = simple[c.id] || {};
+        const price = info.usd || 0;
+        const change = info.usd_24h_change || 0;
+        const mcap = info.usd_market_cap || 0;
+
+        const tr = document.createElement('tr');
+        const tdSpark = document.createElement('td');
+        tdSpark.innerHTML = `<canvas id="spark-${c.id}" class="spark"></canvas>`;
+
+        tr.innerHTML = `<td><div class="symbol">${c.symbol}</div><div style="color:var(--muted);font-size:0.85rem">${c.name}</div></td>` +
+                       `<td class="price">$${Number(price).toLocaleString(undefined,{maximumFractionDigits:6})}</td>` +
+                       `<td class='${change>=0? 'change-up':'change-down'}'>${Number(change).toFixed(2)}%</td>`;
+        tr.appendChild(tdSpark);
+        tr.innerHTML += `<td style="color:var(--muted);font-size:0.9rem">$${Number(mcap||0).toLocaleString(undefined,{maximumFractionDigits:0})}</td>`;
+        table.appendChild(tr);
+
+        // buscar dados de 24h para sparkline (um por um para evitar erros de limite em lote)
+        fetch(`https://api.coingecko.com/api/v3/coins/${c.id}/market_chart?vs_currency=usd&days=1`) 
+          .then(r => r.ok? r.json(): Promise.reject(r.status))
+          .then(data => {
+            const prices = data.prices?.map(p => p[1]) || [];
+            renderSparkline(`spark-${c.id}`, prices);
+          })
+          .catch(err => {
+            console.warn('Sparkline error for', c.id, err);
+            // se falhar, desenha linha vazia
+            renderSparkline(`spark-${c.id}`, []);
+          });
+      }
+
+      const now = new Date(); lastUpdate.textContent = `Atualizado: ${now.toLocaleTimeString()}`;
+    }
+
+    // Renderiza um sparkline simples com Chart.js
+    function renderSparkline(canvasId, data){
+      const ctx = document.getElementById(canvasId);
+      if(!ctx) return;
+      const labels = data.map((_,i) => i);
+      new Chart(ctx.getContext('2d'), {
+        type: 'line',
+        data: { labels, datasets: [{ data, fill:false, borderWidth:1, pointRadius:0, tension:0.3 }] },
+        options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{display:false}, y:{display:false}} }
+      });
+    }
+
+    // Conversor
+    async function convert(){
+      const from = fromCoin.value; const to = toCoin.value; const amount = Number(amountInput.value) || 0;
+      try{
+        // obter preços em USD
+        const ids = coins.map(c=>c.id).join(',');
+        const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd`);
+        const data = await res.json();
+
+        function priceInUsd(id){
+          if(id === 'usd') return 1;
+          const p = data[id];
+          return p?.usd || 0;
+        }
+
+        const fromUsd = priceInUsd(from);
+        const toUsd = priceInUsd(to);
+        // se converter para USD, toUsd = 1
+        if(to === 'usd'){
+          convertResult.textContent = `${amount} ${from.toUpperCase()} ≈ $${(amount * fromUsd).toLocaleString(undefined,{maximumFractionDigits:6})}`;
+        } else if(from === 'usd'){
+          convertResult.textContent = `${amount} USD ≈ ${(amount / toUsd).toLocaleString(undefined,{maximumFractionDigits:6})} ${to.toUpperCase()}`;
+        } else {
+          const result = (amount * fromUsd) / toUsd;
+          convertResult.textContent = `${amount} ${from.toUpperCase()} ≈ ${Number(result).toLocaleString(undefined,{maximumFractionDigits:6})} ${to.toUpperCase()}`;
+        }
+      }catch(err){
+        console.error('Erro conversor', err);
+        convertResult.textContent = 'Erro ao converter. Tente novamente.';
+      }
+    }
+
+    // Notícias via RSS (tenta direto; se CORS bloquear, instrui no console)
+    async function fetchNews(){
+      try{
+        const coindesk = 'https://www.coindesk.com/arc/outboundfeeds/rss/';
+        const resp = await fetch(coindesk);
+        if(!resp.ok) throw new Error('Erro feed');
+        const txt = await resp.text();
+        const parser = new DOMParser();
+        const xml = parser.parseFromString(txt, 'application/xml');
+        const items = xml.querySelectorAll('item');
+        const list = document.createElement('ul'); list.className = 'news-list';
+        for(let i=0;i<Math.min(5,items.length);i++){
+          const it = items[i];
+          const title = it.querySelector('title')?.textContent || '—';
+          const link = it.querySelector('link')?.textContent || '#';
+          const li = document.createElement('li');
+          li.innerHTML = `<a href="${link}" target="_blank" rel="noopener" style="color:inherit">${title}</a>`;
+          list.appendChild(li);
+        }
+        newsDiv.innerHTML = ''; newsDiv.appendChild(list);
+      }catch(err){
+        console.warn('Não foi possível buscar RSS diretamente. Se ocorrer CORS, use um proxy (ex: https://api.rss2json.com/v1/api.json?rss_url=...).', err);
+        newsDiv.innerHTML = '<div style="color:var(--muted)">Não foi possível carregar notícias diretamente (CORS). Ver console para instruções sobre como usar um proxy RSS.</div>';
+      }
+    }
+
+    // Inicialização
+    populateConverter();
+    fetchAndRender();
+    fetchNews();
+
+    const intervalId = setInterval(fetchAndRender, 30000);
+    document.getElementById('refreshBtn').addEventListener('click', () => { fetchAndRender(); fetchNews(); });
+    convertBtn.addEventListener('click', convert);
+    window.addEventListener('beforeunload', () => clearInterval(intervalId));
+  </script>
+</body>
+</html>
